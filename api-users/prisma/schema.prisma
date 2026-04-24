@@ -1,0 +1,101 @@
+// This is your Prisma schema file.
+// Learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int          @id @default(autoincrement())
+  name        String
+  email       String       @unique
+  password    String?
+  googleId    String?      @unique
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  predictions Prediction[]
+  scores      Score[]
+  userBadges  UserBadge[]
+
+  @@map("users")
+}
+
+model Match {
+  id          Int          @id @default(autoincrement())
+  groupName   String       @map("group_name")
+  round       Int
+  teamA       String       @map("team_a")
+  teamB       String       @map("team_b")
+  scoreA      Int?         @map("score_a")
+  scoreB      Int?         @map("score_b")
+  matchDate   DateTime     @map("match_date")
+  status      String       @default("scheduled") // scheduled, live, finished
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+  predictions Prediction[]
+  scores      Score[]
+
+  @@map("matches")
+}
+
+model Prediction {
+  id              Int      @id @default(autoincrement())
+  userId          Int      @map("user_id")
+  matchId         Int      @map("match_id")
+  predictedScoreA Int      @map("predicted_score_a")
+  predictedScoreB Int      @map("predicted_score_b")
+  points          Int?     // Pontos calculados após o jogo
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, matchId])
+  @@map("predictions")
+}
+
+model Score {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  matchId   Int      @map("match_id")
+  points    Int
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, matchId])
+  @@map("scores")
+}
+
+model Badge {
+  id          Int         @id @default(autoincrement())
+  code        String      @unique // FIRST_HIT, STREAK_3, EXACT_5, etc
+  name        String
+  description String      @db.Text
+  icon        String      // emoji or icon name
+  category    String      // accuracy, streak, achievement
+  createdAt   DateTime    @default(now()) @map("created_at")
+  userBadges  UserBadge[]
+
+  @@map("badges")
+}
+
+model UserBadge {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  badgeId   Int      @map("badge_id")
+  earnedAt  DateTime @default(now()) @map("earned_at")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, badgeId])
+  @@map("user_badges")
+}

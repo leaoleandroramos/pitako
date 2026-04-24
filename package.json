@@ -1,0 +1,12 @@
+{
+  "name": "pitako",
+  "private": true,
+  "scripts": {
+    "dev:api": "cd api && npm run dev",
+    "dev:app": "cd app && npm run dev",
+    "dev:gateway": "cd api-gateway && npm run dev",
+    "dev:users": "cd api-users && npm run dev",
+    "start:api": "cd api && npm run start",
+    "start:app": "cd app && npm run start"
+  }
+}
